@@ -45,12 +45,25 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
     }));
   }, [bookings, viewDateStr]);
 
-  const handleWhatsAppClick = (booking: Booking) => {
-    // Limpieza de número y construcción de URL
-    const cleanPhone = booking.customerPhone.replace(/\D/g, '');
-    const message = `Hola ${booking.customerName}, te confirmo tu cita de ${booking.serviceName} para el día ${viewDateStr} a las ${booking.time}. ¡Te esperamos en Angel Barbershop!`;
-    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank');
-  };
+// Función para manejar el clic en "Confirmar" y abrir WhatsApp con el mensaje predefinido
+  const handleWhatsAppClick = (booking: any) => {
+  let phone = String(booking.customerPhone || "").replace(/\D/g, "");
+
+  if (phone.startsWith("0")) {
+    phone = phone.substring(1);
+  }
+
+  if (!phone.startsWith("58")) {
+    phone = "58" + phone;
+  }
+
+  const message = `Hola ${booking.customerName}
+Tu cita está confirmada para el ${booking.date} a las ${booking.time} 💈`;
+
+  const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+
+  window.location.href = url;
+};
   
 
   return (
@@ -91,7 +104,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                               onClick={() => sendReminder(booking)}
                               className="bg-yellow-500 text-white px-3 py-1 rounded"
                             >
-                              Recordatorio ⏰
+                              Recordatorio⏰
                             </button>
                           )}
 

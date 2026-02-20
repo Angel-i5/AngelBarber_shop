@@ -39,7 +39,7 @@ const App: React.FC = () => {
     const response = await fetch(url);
     const data = await response.json();
 
-    // Si backend dice error → contraseña incorrecta
+    //Si el script devuelve un error (como contraseña incorrecta), asumimos que no es válido
     if (data.status === "error") {
       return false; // 🔥 IMPORTANTE
     }
@@ -76,18 +76,29 @@ const App: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+
   // función para enviar recordatorio por WhatsApp
-        const sendReminder = (booking: any) => {
-        const message = `Hola ${booking.customerName} 
-      Te recordamos tu cita mañana (${booking.date}) a las ${booking.time} 
-      en Angel Barbershop 💈 ¡Te esperamos!`;
+    const sendReminder = (booking: any) => {
+      let phone = String(booking.customerPhone || "").replace(/\D/g, "");
 
-        const phone = booking.customerPhone.replace(/\D/g, ""); // limpia espacios
 
-        const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  if (phone.startsWith("0")) {
+    phone = phone.substring(1);
+  }
 
-        window.open(url, "_blank");
-      };
+  // Ajusta el código país si es necesario
+  if (!phone.startsWith("58")) {
+    phone = "58" + phone; 
+  }
+
+      const message = `Hola ${booking.customerName}
+    Te recordamos tu cita mañana (${booking.date}) a las ${booking.time}
+    en Angel Barbershop 💈 ¡Te esperamos!`;
+
+      const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+
+      window.location.href = url;
+    };
 
         // función para verificar si la cita es para mañana
   const isTomorrow = (date: string) => {
